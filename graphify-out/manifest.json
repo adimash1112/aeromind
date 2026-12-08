@@ -1,0 +1,224 @@
+{
+  "app/build.gradle.kts": {
+    "mtime": 1796714797.6556585,
+    "seen": 1796715170.137962,
+    "ast_hash": "96c91b0908630a6e786496758369c7a7",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/kz/aeromind/AeroApp.kt": {
+    "mtime": 1796709765.6574695,
+    "seen": 1796715170.137967,
+    "ast_hash": "06c5a47cd435e100638ef666fadd70b7",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/kz/aeromind/AirRepository.kt": {
+    "mtime": 1796714574.131145,
+    "seen": 1796715170.1379688,
+    "ast_hash": "9919c42bd742040659bed9c0dd043bf5",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/kz/aeromind/MainActivity.kt": {
+    "mtime": 1796714797.8380432,
+    "seen": 1796715170.137971,
+    "ast_hash": "3f24d5fe470f02dbd06be8793f228f93",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/kz/aeromind/data/AirGradient.kt": {
+    "mtime": 1796714574.1305091,
+    "seen": 1796715170.1379719,
+    "ast_hash": "ffcd1d1104e90bf7f7858cac1d4de319",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/kz/aeromind/data/DeepSeek.kt": {
+    "mtime": 1796709719.1611998,
+    "seen": 1796715170.137973,
+    "ast_hash": "10d8c38ae92d147a1c2e6829d9f9e7fe",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/kz/aeromind/data/Http.kt": {
+    "mtime": 1796709719.15399,
+    "seen": 1796715170.137973,
+    "ast_hash": "ef050d3689057cad4a85962d2b86308b",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/kz/aeromind/data/Locator.kt": {
+    "mtime": 1796709719.16643,
+    "seen": 1796715170.137974,
+    "ast_hash": "84abcd6bc3912a7a97e558a1988f4b66",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/kz/aeromind/data/OpenMeteo.kt": {
+    "mtime": 1796714574.1297448,
+    "seen": 1796715170.137975,
+    "ast_hash": "fe0e5b21776cf56ecca99fcbaa6d4725",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/kz/aeromind/data/Providers.kt": {
+    "mtime": 1796714574.1300042,
+    "seen": 1796715170.1379762,
+    "ast_hash": "a313cd9bac0d0edd6a99f5014658204d",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/kz/aeromind/data/SecretStore.kt": {
+    "mtime": 1796714574.1313353,
+    "seen": 1796715170.1379762,
+    "ast_hash": "00578a9f5ac48c91bd3b9da7cae608b3",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/kz/aeromind/data/Storage.kt": {
+    "mtime": 1796714574.131247,
+    "seen": 1796715170.1379771,
+    "ast_hash": "bcbc2dcf9229c9ab97f4c1c9477591cf",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/kz/aeromind/domain/Advice.kt": {
+    "mtime": 1796714574.1307461,
+    "seen": 1796715170.137978,
+    "ast_hash": "ea7d6e8604028dd2ca0caf3b57708651",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/kz/aeromind/domain/Alerts.kt": {
+    "mtime": 1796709643.1973438,
+    "seen": 1796715170.1379788,
+    "ast_hash": "1de565788139794990e6889846dc321b",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/kz/aeromind/domain/Aqi.kt": {
+    "mtime": 1796714877.8014486,
+    "seen": 1796715170.13798,
+    "ast_hash": "40c76111d8c77e18fd392c0167af35f8",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/kz/aeromind/domain/Format.kt": {
+    "mtime": 1796709643.199053,
+    "seen": 1796715170.13798,
+    "ast_hash": "56b391e82f55e25dc3c200e0ca104336",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/kz/aeromind/domain/Geo.kt": {
+    "mtime": 1796709643.194189,
+    "seen": 1796715170.137981,
+    "ast_hash": "9aab731a52a3b6b67f8275a793af18f2",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/kz/aeromind/domain/Models.kt": {
+    "mtime": 1796714574.1295176,
+    "seen": 1796715170.137982,
+    "ast_hash": "7c6489ba63f7ff41adf20df407e66768",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/kz/aeromind/domain/Rules.kt": {
+    "mtime": 1796709643.1957679,
+    "seen": 1796715170.137983,
+    "ast_hash": "8ede77bfaaf8e2c93cca12543ad45c8a",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/kz/aeromind/ui/AppViewModel.kt": {
+    "mtime": 1796714797.6309693,
+    "seen": 1796715170.137984,
+    "ast_hash": "0c494f379e24b4756751a2e79fd62f00",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/kz/aeromind/ui/Charts.kt": {
+    "mtime": 1796714877.8232722,
+    "seen": 1796715170.137984,
+    "ast_hash": "b85e4e45cd0cf2ac70488702b65f5315",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/kz/aeromind/ui/ChatScreen.kt": {
+    "mtime": 1796714797.831788,
+    "seen": 1796715170.137985,
+    "ast_hash": "6e2747c8ae3ed637e45327264f146536",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/kz/aeromind/ui/Components.kt": {
+    "mtime": 1796715132.612215,
+    "seen": 1796715170.137986,
+    "ast_hash": "1dc1359796acf512b316d043f6233d01",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/kz/aeromind/ui/HomeScreen.kt": {
+    "mtime": 1796715132.6132982,
+    "seen": 1796715170.1379871,
+    "ast_hash": "cb7a2f9ff2a090f0625282bfd0b1d695",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/kz/aeromind/ui/MapScreen.kt": {
+    "mtime": 1796714797.6365607,
+    "seen": 1796715170.137988,
+    "ast_hash": "2ef89a46b7dae571b51e623cccd2d5bb",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/kz/aeromind/ui/Onboarding.kt": {
+    "mtime": 1796715132.6124775,
+    "seen": 1796715170.137988,
+    "ast_hash": "088c9a0ca42b045911cc2980b38b651a",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/kz/aeromind/ui/SettingsScreen.kt": {
+    "mtime": 1796715132.6136594,
+    "seen": 1796715170.137989,
+    "ast_hash": "7137689af8db57d89ddb3f94b0cca32e",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/kz/aeromind/ui/Theme.kt": {
+    "mtime": 1796714644.3412097,
+    "seen": 1796715170.13799,
+    "ast_hash": "925e1b4d4db536490fabdebe7e16b315",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/kz/aeromind/widget/Widgets.kt": {
+    "mtime": 1796714574.1320117,
+    "seen": 1796715170.13799,
+    "ast_hash": "2fb94ab075486160ed93f00f360899af",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/kz/aeromind/work/AirCheckWorker.kt": {
+    "mtime": 1796709765.6695156,
+    "seen": 1796715170.137991,
+    "ast_hash": "4b4db64a38c2b86f2a3c1d422ae680e3",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/kz/aeromind/work/Notifier.kt": {
+    "mtime": 1796714574.1314466,
+    "seen": 1796715170.137992,
+    "ast_hash": "8d4a490a171309c3cd0b8200533a825b",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/kz/aeromind/work/Scheduler.kt": {
+    "mtime": 1796709765.6650686,
+    "seen": 1796715170.1379929,
+    "ast_hash": "f374303faf6c67cd78abcbd11f530497",
+    "semantic_hash": ""
+  },
+  "app/src/test/java/kz/aeromind/DomainTest.kt": {
+    "mtime": 1796714834.5348234,
+    "seen": 1796715170.1379929,
+    "ast_hash": "33a4eede363bed3bf4b61971234b5f5f",
+    "semantic_hash": ""
+  },
+  "build.gradle.kts": {
+    "mtime": 1796709643.1707559,
+    "seen": 1796715170.137994,
+    "ast_hash": "68c3efb70b928cec0c9b93e4e227f500",
+    "semantic_hash": ""
+  },
+  "gradlew": {
+    "mtime": 1796710191.3419461,
+    "seen": 1796715170.137995,
+    "ast_hash": "a43be8432bac3ffd05b3769aa42fe996",
+    "semantic_hash": ""
+  },
+  "settings.gradle.kts": {
+    "mtime": 1796709643.1688812,
+    "seen": 1796715170.137996,
+    "ast_hash": "df3c17644b57414bd8980abb16076428",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1796715165.9814131,
+    "seen": 1796715170.1379972,
+    "ast_hash": "b27dfefa04cd1e7680fb61334b7480a5",
+    "semantic_hash": ""
+  }
+}
