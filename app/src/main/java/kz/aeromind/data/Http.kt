@@ -12,7 +12,7 @@ val JSON = Json { ignoreUnknownKeys = true; explicitNulls = false; coerceInputVa
 
 class HttpStatusException(val code: Int) : IOException("HTTP $code")
 
-/** Без журналирования запросов: в заголовках может быть ключ DeepSeek. */
+/** Без журналирования запросов: в заголовках может быть ключ ИИ-API. */
 val HTTP: OkHttpClient = OkHttpClient.Builder()
     .connectTimeout(15, TimeUnit.SECONDS)
     .readTimeout(40, TimeUnit.SECONDS)

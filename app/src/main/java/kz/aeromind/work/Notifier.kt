@@ -30,7 +30,7 @@ object Notifier {
     fun canNotify(context: Context) = Build.VERSION.SDK_INT < 33 ||
         ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
-    /** Одновременные срабатывания разных источников объединяются в одно уведомление. Без ожидания DeepSeek. */
+    /** Одновременные срабатывания разных источников объединяются в одно уведомление. Без ожидания ИИ. */
     fun show(context: Context, district: String, alerts: List<Alert>) {
         if (alerts.isEmpty() || !canNotify(context)) return
         val worst = alerts.maxBy { it.aqi }

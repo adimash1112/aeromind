@@ -2,7 +2,7 @@ package kz.aeromind
 
 import android.app.Application
 import kz.aeromind.data.AirGradientProvider
-import kz.aeromind.data.DeepSeekProvider
+import kz.aeromind.data.AiApiProvider
 import kz.aeromind.data.Locator
 import kz.aeromind.data.OpenMeteoProvider
 import kz.aeromind.data.SecretStore
@@ -24,7 +24,7 @@ class AeroApp : Application() {
             locator = Locator(this),
             model = OpenMeteoProvider(),
             stations = AirGradientProvider(storage.stationCacheFile),
-            llm = DeepSeekProvider(),
+            llm = AiApiProvider(),
         )
         Notifier.createChannel(this)
         Scheduler.apply(this, storage.settings())

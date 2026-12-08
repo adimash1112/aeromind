@@ -11,11 +11,12 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 
-@Serializable private data class DsMessage(val content: String? = null)
-@Serializable private data class DsChoice(val message: DsMessage)
-@Serializable private data class DsResponse(val choices: List<DsChoice> = emptyList())
+@Serializable private data class AiMessage(val content: String? = null)
+@Serializable private data class AiChoice(val message: AiMessage)
+@Serializable private data class AiResponse(val choices: List<AiChoice> = emptyList())
 
-class DeepSeekProvider(private val model: String = "deepseek-flash") : LlmProvider {
+/** Совет ИИ-агента через API по ключу, который вводит пользователь. */
+class AiApiProvider(private val model: String = "deepseek-flash") : LlmProvider {
     override suspend fun complete(apiKey: String, system: String, turns: List<ChatTurn>): String {
         val body = buildJsonObject {
             put("model", model)
@@ -33,7 +34,7 @@ class DeepSeekProvider(private val model: String = "deepseek-flash") : LlmProvid
             .header("Authorization", "Bearer $apiKey")
             .post(body.toRequestBody("application/json".toMediaType()))
             .build()
-        val response = JSON.decodeFromString<DsResponse>(execute(request))
+        val response = JSON.decodeFromString<AiResponse>(execute(request))
         return response.choices.firstOrNull()?.message?.content ?: throw IllegalStateException("Пустой ответ")
     }
 }
