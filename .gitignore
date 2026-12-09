@@ -8,3 +8,4 @@ graphify-out/.graphify_build_state.json
 .DS_Store
 *.jks
 *.keystore
+.env
