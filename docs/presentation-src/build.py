@@ -57,7 +57,7 @@ arrow = ('<svg width="34" height="24" viewBox="0 0 34 24" fill="none"><path d="M
 html = (root / "index.template.html").read_text(encoding="utf-8")
 html = html.replace("<!--CHART-->", chart).replace("<!--ARROW-->", arrow)
 map_png = root / "assets" / "map.png"
-mapblock = ('<div><div class="phone crop"><img src="assets/map.png" alt=""></div><div class="cap">Датчиктер картасы</div></div>'
+mapblock = ('<div><div class="phone crop"><img src="assets/map.png" alt=""></div><div class="cap">Карта + ЖИ кеңесі</div></div>'
             if map_png.exists() else "")
 html = html.replace("<!--MAP-->", mapblock)
 (root / "index.html").write_text(html, encoding="utf-8")
