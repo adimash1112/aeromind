@@ -49,6 +49,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
@@ -413,17 +414,17 @@ private fun StationRow(r: StationReading, nearest: Boolean, uri: UriHandler) {
 }
 
 @Composable
-fun LicenseLines(r: StationReading, uri: UriHandler) {
-    Caption(listOfNotNull(r.meta.owner?.let { "Автор: $it" }, "Лицензия: ${r.meta.license}", r.meta.source?.let { "Платформа: $it" }).joinToString(" · "))
-    r.meta.licenseUrl?.let { Link("Текст лицензии", it, uri) }
-    r.meta.ownerUrl?.let { Link(it.removePrefix("https://").removePrefix("http://"), it, uri) }
+fun LicenseLines(r: StationReading, uri: UriHandler, muted: Color = TextMuted, link: Color = Mint) {
+    Caption(listOfNotNull(r.meta.owner?.let { "Автор: $it" }, "Лицензия: ${r.meta.license}", r.meta.source?.let { "Платформа: $it" }).joinToString(" · "), color = muted)
+    r.meta.licenseUrl?.let { Link("Текст лицензии", it, uri, link) }
+    r.meta.ownerUrl?.let { Link(it.removePrefix("https://").removePrefix("http://"), it, uri, link) }
 }
 
 @Composable
-private fun Link(text: String, url: String, uri: UriHandler) {
+private fun Link(text: String, url: String, uri: UriHandler, color: Color = Mint) {
     Text(
         text,
-        color = Mint,
+        color = color,
         fontSize = 13.sp,
         textDecoration = TextDecoration.Underline,
         modifier = Modifier.clickable { runCatching { uri.openUri(url) } }.padding(vertical = 4.dp),

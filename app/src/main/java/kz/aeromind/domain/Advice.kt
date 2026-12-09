@@ -127,6 +127,21 @@ fun buildContext(snapshot: AirSnapshot, now: Long): AdviceContext? {
     )
 }
 
+/** Контекст для точки на карте: известен только замер одного датчика, модели города здесь нет. */
+fun buildMapContext(pm25: Double): AdviceContext {
+    val aqi = pm25ToAqi(pm25)
+    val level = AqiCategory.of(aqi)
+    return AdviceContext(
+        facts = listOf(
+            Fact("station_pm25", "PM2.5 на выбранном датчике карты, замер за последний час", micrograms(pm25)),
+            Fact("local_aqi", "индекс PM2.5 для этого замера (расчёт приложения)", aqi.toString()),
+        ),
+        actions = allowedActions(level, Pollutant.PM25),
+        level = level,
+        stationHigher = false,
+    )
+}
+
 @Serializable
 data class Advice(val summary: String, val explanation: String, val actions: List<AdviceAction>)
 
@@ -223,6 +238,12 @@ private const val COMMON_RULES = """Ты ИИ-агент приложения о
 
 fun advicePrompt(context: AdviceContext) = """$COMMON_RULES
 Формат: {"summary": "главное одной фразой, до 70 знаков", "explanation": "одно-два коротких предложения, до 160 знаков, почему так", "actions": ["до трёх ID из allowed_actions"], "facts": ["использованные ID фактов"]}
+В summary и explanation не используй цифры, ссылки и научные термины.
+DATA: ${context.toPromptJson()}"""
+
+fun mapAdvicePrompt(context: AdviceContext) = """$COMMON_RULES
+Человек нажал на один датчик на карте и хочет понять, что значит этот замер для прогулки рядом с ним. Говори про это место, а не про весь город.
+Формат: {"summary": "главное одной фразой, до 70 знаков", "explanation": "одно короткое предложение, до 160 знаков, почему так", "actions": ["до двух ID из allowed_actions"], "facts": ["использованные ID фактов"]}
 В summary и explanation не используй цифры, ссылки и научные термины.
 DATA: ${context.toPromptJson()}"""
 

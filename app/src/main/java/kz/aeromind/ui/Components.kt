@@ -119,18 +119,18 @@ fun Ic(@DrawableRes res: Int, description: String?, tint: Color = TextMain, size
 
 /** Уровень всегда назван словом, цвет только дублирует его. */
 @Composable
-fun LevelChip(category: AqiCategory, text: String = category.amount) {
+fun LevelChip(category: AqiCategory, text: String = category.amount, textColor: Color = TextMain) {
     Row(
         Modifier.clip(CircleShape).background(Color(category.color).copy(alpha = 0.18f)).padding(horizontal = 10.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(8.dp).clip(CircleShape).background(Color(category.color)))
         Spacer(Modifier.width(6.dp))
-        Text(text, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = TextMain)
+        Text(text, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = textColor)
     }
 }
 
-private fun AdviceAction.icon() = when (this) {
+fun AdviceAction.icon() = when (this) {
     AdviceAction.AS_USUAL -> R.drawable.ic_walk
     AdviceAction.WATCH, AdviceAction.SENSITIVE_REDUCE -> R.drawable.ic_heart
     AdviceAction.REDUCE, AdviceAction.AVOID -> R.drawable.ic_run
@@ -141,12 +141,12 @@ private fun AdviceAction.icon() = when (this) {
 }
 
 @Composable
-fun ActionList(actions: List<AdviceAction>) {
+fun ActionList(actions: List<AdviceAction>, tint: Color = Mint, textColor: Color = TextMain) {
     actions.forEach { action ->
         Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.Top) {
-            Ic(action.icon(), null, Mint, 22.dp)
+            Ic(action.icon(), null, tint, 22.dp)
             Spacer(Modifier.width(12.dp))
-            Text(action.text, fontSize = 15.sp, lineHeight = 21.sp, color = TextMain)
+            Text(action.text, fontSize = 15.sp, lineHeight = 21.sp, color = textColor)
         }
     }
 }

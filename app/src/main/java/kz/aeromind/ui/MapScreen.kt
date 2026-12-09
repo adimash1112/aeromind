@@ -1,5 +1,8 @@
 package kz.aeromind.ui
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
@@ -19,7 +22,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
@@ -27,6 +33,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,17 +48,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import kz.aeromind.R
 import kz.aeromind.domain.AqiCategory
+import kz.aeromind.domain.Advice
 import kz.aeromind.domain.GeoPoint
 import kz.aeromind.domain.MapStation
 import kz.aeromind.domain.clock
@@ -75,7 +86,14 @@ import org.maplibre.geojson.FeatureCollection
 import org.maplibre.geojson.Point
 import kotlin.math.roundToInt
 
-private const val STYLE_URL = "https://tiles.openfreemap.org/styles/dark"
+// Светлая подложка OpenFreeMap: цветные точки датчиков на ней читаются лучше всего.
+private const val STYLE_URL = "https://tiles.openfreemap.org/styles/positron"
+
+// Карта светлая, поэтому панели поверх неё тоже светлые. Остальное приложение остаётся тёмным.
+private val MapPanel = Color(0xF5FFFFFF)
+private val MapInk = Color(0xFF14211B)
+private val MapMuted = Color(0xFF55665E)
+private val MapAccent = Color(0xFF1E7A57)
 private val ALMATY_CENTER = GeoPoint(43.245, 76.915)
 
 private fun hex(color: Long) = "#%06X".format(color and 0xFFFFFF)
@@ -86,6 +104,8 @@ private fun features(stations: List<MapStation>) = FeatureCollection.fromFeature
             addStringProperty("id", s.id.toString())
             addStringProperty("color", hex(AqiCategory.of(pm25ToAqi(s.pm25)).color))
             addStringProperty("label", s.pm25.roundToInt().toString())
+            // На тёмных кружках (очень много, опасно) цифра белая, на светлых — тёмная.
+            addStringProperty("text", if (AqiCategory.of(pm25ToAqi(s.pm25)).level >= AqiCategory.VERY_UNHEALTHY.level) "#FFFFFF" else "#14211B")
         }
     },
 )
@@ -94,24 +114,47 @@ private fun meFeatures(point: GeoPoint?) = FeatureCollection.fromFeatures(
     listOfNotNull(point?.let { Feature.fromGeometry(Point.fromLngLat(it.lon, it.lat)) }),
 )
 
+private fun selectedFeatures(station: MapStation?) = FeatureCollection.fromFeatures(
+    listOfNotNull(station?.let { Feature.fromGeometry(Point.fromLngLat(it.lon, it.lat)) }),
+)
+
 private fun addLayers(style: Style) {
     style.addSource(GeoJsonSource("me"))
     style.addSource(GeoJsonSource("stations"))
+    style.addSource(GeoJsonSource("selected"))
+    // Моё место: мягкий зелёный круг и точка в центре.
     style.addLayer(
         CircleLayer("me-halo", "me").withProperties(
-            PropertyFactory.circleRadius(24f),
-            PropertyFactory.circleColor("#9BE3BB"),
-            PropertyFactory.circleOpacity(0.25f),
+            PropertyFactory.circleRadius(26f),
+            PropertyFactory.circleColor("#1E7A57"),
+            PropertyFactory.circleOpacity(0.18f),
+            PropertyFactory.circleStrokeColor("#1E7A57"),
+            PropertyFactory.circleStrokeWidth(1.5f),
+            PropertyFactory.circleStrokeOpacity(0.6f),
+        ),
+    )
+    style.addLayer(
+        CircleLayer("me-dot", "me").withProperties(
+            PropertyFactory.circleRadius(6f),
+            PropertyFactory.circleColor("#1E7A57"),
             PropertyFactory.circleStrokeColor("#FFFFFF"),
-            PropertyFactory.circleStrokeWidth(2f),
+            PropertyFactory.circleStrokeWidth(2.5f),
         ),
     )
     style.addLayer(
         CircleLayer("stations-dots", "stations").withProperties(
             PropertyFactory.circleRadius(13f),
             PropertyFactory.circleColor(Expression.toColor(Expression.get("color"))),
-            PropertyFactory.circleStrokeColor("#0B1814"),
-            PropertyFactory.circleStrokeWidth(1.5f),
+            PropertyFactory.circleStrokeColor("#FFFFFF"),
+            PropertyFactory.circleStrokeWidth(2f),
+        ),
+    )
+    style.addLayer(
+        CircleLayer("selected-ring", "selected").withProperties(
+            PropertyFactory.circleRadius(19f),
+            PropertyFactory.circleColor("#00000000"),
+            PropertyFactory.circleStrokeColor("#14211B"),
+            PropertyFactory.circleStrokeWidth(2.5f),
         ),
     )
     style.addLayer(
@@ -119,9 +162,16 @@ private fun addLayers(style: Style) {
             PropertyFactory.textField(Expression.get("label")),
             PropertyFactory.textFont(arrayOf("Noto Sans Regular")),
             PropertyFactory.textSize(11f),
-            PropertyFactory.textColor("#07140F"),
+            PropertyFactory.textColor(Expression.toColor(Expression.get("text"))),
+            PropertyFactory.textAllowOverlap(true),
         ),
     )
+}
+
+private tailrec fun Context.activity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.activity()
+    else -> null
 }
 
 @Composable
@@ -181,14 +231,42 @@ fun MapScreen(state: MapUi, me: GeoPoint?, onLoad: (Boolean) -> Unit, onSelect: 
     }
     LaunchedEffect(style, state.stations) { style?.getSourceAs<GeoJsonSource>("stations")?.setGeoJson(features(state.stations)) }
     LaunchedEffect(style, me) { style?.getSourceAs<GeoJsonSource>("me")?.setGeoJson(meFeatures(me)) }
+    LaunchedEffect(style, state.selected) { style?.getSourceAs<GeoJsonSource>("selected")?.setGeoJson(selectedFeatures(state.selected)) }
+    // Карточка занимает нижнюю половину экрана, поэтому выбранный датчик поднимаем в полосу между легендой и карточкой.
+    LaunchedEffect(map, state.selected?.id) {
+        val m = map ?: return@LaunchedEffect
+        val selected = state.selected ?: return@LaunchedEffect
+        val h = mapView.height.toFloat()
+        if (h <= 0f) return@LaunchedEffect
+        val y = m.projection.toScreenLocation(LatLng(selected.lat, selected.lon)).y
+        if (y > h * 0.30f || y < h * 0.21f) m.scrollBy(0f, h * 0.255f - y, 450L)
+    }
+
+    // Карта светлая: значки в строке состояния должны быть тёмными, пока открыта эта вкладка.
+    val view = LocalView.current
+    DisposableEffect(view) {
+        val window = view.context.activity()?.window
+        val controller = window?.let { WindowCompat.getInsetsController(it, view) }
+        // Приложение красит строку состояния в графит; на карте она прозрачная, карта идёт под ней.
+        @Suppress("DEPRECATION")
+        window?.statusBarColor = android.graphics.Color.TRANSPARENT
+        controller?.isAppearanceLightStatusBars = true
+        onDispose {
+            @Suppress("DEPRECATION")
+            window?.statusBarColor = Graphite.toArgb()
+            controller?.isAppearanceLightStatusBars = false
+        }
+    }
 
     Box(Modifier.fillMaxSize()) {
         AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize())
+        // Светлая подложка под строкой состояния: тёмные значки читаются на любой части карты.
+        Box(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(Color(0xE6FFFFFF)).align(Alignment.TopCenter))
         Column(Modifier.statusBarsPadding().padding(12.dp).widthIn(max = 560.dp).align(Alignment.TopCenter)) {
             Legend(state, onLoad)
             if (tilesFailed) {
                 Spacer(Modifier.height(8.dp))
-                Panel { Caption("Не загрузилась подложка карты. Проверьте интернет и откройте карту ещё раз.") }
+                Panel(color = MapPanel) { Caption("Не загрузилась подложка карты. Проверьте интернет и откройте карту ещё раз.", color = MapMuted) }
             }
         }
         FilledTonalIconButton(
@@ -197,7 +275,8 @@ fun MapScreen(state: MapUi, me: GeoPoint?, onLoad: (Boolean) -> Unit, onSelect: 
                 map?.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(target.lat, target.lon), 12.5), 700)
             },
             modifier = Modifier.align(Alignment.CenterEnd).padding(12.dp).size(52.dp),
-        ) { Ic(R.drawable.ic_locate, "Показать моё место", Mint) }
+            colors = IconButtonDefaults.filledTonalIconButtonColors(containerColor = MapPanel, contentColor = MapAccent),
+        ) { Ic(R.drawable.ic_locate, "Показать моё место", MapAccent) }
 
         // Карточка помнит последний выбор, чтобы плавно уехать вниз при закрытии.
         var shown by remember { mutableStateOf<MapStation?>(null) }
@@ -216,10 +295,10 @@ fun MapScreen(state: MapUi, me: GeoPoint?, onLoad: (Boolean) -> Unit, onSelect: 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Legend(state: MapUi, onLoad: (Boolean) -> Unit) {
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Surface).padding(14.dp)) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(MapPanel).padding(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Heading("Где сейчас пыльно")
+                Heading("Где сейчас пыльно", color = MapInk)
                 Caption(
                     when {
                         state.loading -> "Загружаем датчики…"
@@ -227,18 +306,19 @@ private fun Legend(state: MapUi, onLoad: (Boolean) -> Unit) {
                         state.stations.isEmpty() -> "Свежих замеров нет"
                         else -> "PM2.5, мкг/м³ · датчиков: ${state.stations.size} · ${clock(state.loadedAt)}"
                     },
+                    color = MapMuted,
                 )
             }
-            IconButton(onClick = { onLoad(true) }, enabled = !state.loading) { Ic(R.drawable.ic_refresh, "Обновить карту") }
+            IconButton(onClick = { onLoad(true) }, enabled = !state.loading) { Ic(R.drawable.ic_refresh, "Обновить карту", MapInk) }
         }
-        if (state.loading) LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 6.dp))
+        if (state.loading) LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 6.dp), color = MapAccent, trackColor = Color(0x1A1E7A57))
         Spacer(Modifier.height(8.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             AqiCategory.entries.forEach { c ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(10.dp).clip(CircleShape).background(Color(c.color)))
                     Spacer(Modifier.width(4.dp))
-                    Caption(c.amount)
+                    Caption(c.amount, color = MapInk)
                 }
             }
         }
@@ -251,28 +331,65 @@ private fun StationCard(station: MapStation, state: MapUi, me: GeoPoint?, onClos
     val value = details?.pm25 ?: station.pm25
     val category = AqiCategory.of(pm25ToAqi(value))
     val uri = LocalUriHandler.current
-    Panel {
+    Panel(color = MapPanel) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Heading("Здесь пыли ${category.amount}", Modifier.weight(1f))
-            Text("✕", color = TextMuted, fontSize = 20.sp, modifier = Modifier.pressable(onClose).padding(8.dp))
+            Heading("Здесь пыли ${category.amount}", Modifier.weight(1f), MapInk)
+            Text("✕", color = MapMuted, fontSize = 20.sp, modifier = Modifier.pressable(onClose).padding(8.dp))
         }
-        Caption(station.name)
+        Caption(station.name, color = MapMuted)
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(number(value), fontSize = 32.sp, fontWeight = FontWeight.Bold, color = TextMain)
+            Text(number(value), fontSize = 32.sp, fontWeight = FontWeight.Bold, color = MapInk)
             Spacer(Modifier.width(8.dp))
-            Caption("мкг/м³ · PM2.5")
+            Caption("мкг/м³ · PM2.5", color = MapMuted)
             Spacer(Modifier.weight(1f))
-            LevelChip(category)
+            LevelChip(category, textColor = MapInk)
         }
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(12.dp))
+        MapAdvice(state)
+        Spacer(Modifier.height(10.dp))
         when {
-            state.detailsLoading -> Caption("Уточняем время замера…")
-            details == null -> Caption("Не получилось получить подробности. Значение — за последний час.")
+            state.detailsLoading -> Caption("Уточняем время замера…", color = MapMuted)
+            details == null -> Caption("Не получилось получить подробности. Значение — за последний час.", color = MapMuted)
             else -> {
                 val away = if (me != null) " · ${distance(details.distanceM)} от вас" else ""
-                Caption("Замер в ${clock(details.measuredAt)}$away" + if (details.isFresh(System.currentTimeMillis())) "" else " · устарел")
-                LicenseLines(details, uri)
+                Caption(
+                    "Замер в ${clock(details.measuredAt)}$away" + if (details.isFresh(System.currentTimeMillis())) "" else " · устарел",
+                    color = MapMuted,
+                )
+                LicenseLines(details, uri, MapMuted, MapAccent)
+            }
+        }
+    }
+}
+
+/** Короткий совет ИИ-агента для выбранного датчика. Приходит параллельно с подробностями. */
+@Composable
+private fun MapAdvice(state: MapUi) {
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color(0x141E7A57)).padding(12.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Ic(R.drawable.ic_sparkle, null, MapAccent, 18.dp)
+            Spacer(Modifier.width(8.dp))
+            Text("Совет ИИ-агента", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = MapAccent)
+        }
+        Spacer(Modifier.height(6.dp))
+        val advice: Advice? = state.advice
+        when {
+            state.adviceState == AdviceUi.NoKey -> Caption("Добавьте ключ в настройках, чтобы получать советы ИИ-агента.", color = MapMuted)
+            state.adviceState is AdviceUi.Error -> Caption(
+                state.adviceState.message.ifBlank { "Совет сейчас недоступен." } + " Замер выше остаётся верным.",
+                color = MapMuted,
+            )
+            advice == null -> {
+                Caption("ИИ-агент подбирает совет…", color = MapMuted)
+                LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 8.dp), color = MapAccent, trackColor = Color(0x1A1E7A57))
+            }
+            else -> {
+                Text(advice.summary, fontSize = 16.sp, lineHeight = 21.sp, fontWeight = FontWeight.SemiBold, color = MapInk)
+                ActionList(advice.actions.take(2), MapAccent, MapInk)
+                Caption("ИИ может ошибаться.", Modifier.padding(top = 8.dp), color = MapMuted)
             }
         }
     }

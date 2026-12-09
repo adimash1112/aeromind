@@ -33,6 +33,8 @@ import kz.aeromind.domain.Place
 import kz.aeromind.domain.adviceSignature
 import kz.aeromind.domain.advicePrompt
 import kz.aeromind.domain.buildContext
+import kz.aeromind.domain.buildMapContext
+import kz.aeromind.domain.mapAdvicePrompt
 import kz.aeromind.domain.chatPrompt
 import kz.aeromind.domain.isInAlmaty
 import kz.aeromind.domain.nearestDistrict
@@ -182,6 +184,22 @@ class AirRepository(
         val context = context() ?: throw AdviceUnavailable("Нет свежих данных о воздухе")
         // Ответ модели хранится только в виде отображённого текста; в историю она получает его как assistant.
         return validated(chatPrompt(context), history.takeLast(12)) { parseAnswer(it, context) }
+    }
+
+    private val mapAdvice = java.util.concurrent.ConcurrentHashMap<String, Pair<Long, Advice>>()
+
+    /** Короткий совет для датчика на карте. Один и тот же совет не запрашивается повторно полчаса. */
+    suspend fun stationAdvice(station: MapStation): Advice {
+        val now = System.currentTimeMillis()
+        val context = buildMapContext(station.pm25)
+        val key = "${station.id}:${context.level.level}"
+        mapAdvice[key]?.takeIf { now - it.first < 30 * 60_000L }?.let { return it.second }
+        val advice = validated(
+            mapAdvicePrompt(context),
+            listOf(ChatTurn("user", "Дай короткий совет для этого места.")),
+        ) { parseAdvice(it, context) }
+        mapAdvice[key] = now to advice
+        return advice
     }
 
     suspend fun cityStations(): List<MapStation> = stations.citywide(System.currentTimeMillis())

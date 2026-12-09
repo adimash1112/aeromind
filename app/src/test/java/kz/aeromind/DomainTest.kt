@@ -154,4 +154,25 @@ class DomainTest {
         assertFalse(AdviceAction.RESPIRATOR in allowedActions(AqiCategory.UNHEALTHY, Pollutant.O3))
         assertTrue(AdviceAction.RESPIRATOR in allowedActions(AqiCategory.UNHEALTHY, Pollutant.PM25))
     }
+
+    @Test fun mapAdviceUsesOnlyStationFacts() {
+        val ctx = buildMapContext(60.8)
+        assertTrue(ctx.has("station_pm25") && ctx.has("local_aqi"))
+        assertEquals(AqiCategory.UNHEALTHY, ctx.level)
+        assertFalse(ctx.has("model_aqi"))
+        val ok = """{"summary":"Здесь воздух вредный","explanation":"Рядом много мелкой пыли, лучше не задерживаться на улице.","actions":["INDOORS"],"facts":["station_pm25"]}"""
+        assertEquals("Здесь воздух вредный", parseAdvice(ok, ctx).summary)
+    }
+
+    @Test fun mapAdviceRejectedWhenReassuringAtBadReading() {
+        val ctx = buildMapContext(60.8)
+        val bad = """{"summary":"Здесь воздух чистый","explanation":"Можно гулять.","actions":["LATER"],"facts":[]}"""
+        assertThrows(InvalidAdvice::class.java) { parseAdvice(bad, ctx) }
+    }
+
+    @Test fun mapPromptHasNoStationName() {
+        val ctx = buildMapContext(12.0)
+        assertFalse(mapAdvicePrompt(ctx).contains("Samal"))
+        assertTrue(mapAdvicePrompt(ctx).contains("station_pm25"))
+    }
 }

@@ -16,6 +16,7 @@ import kz.aeromind.data.HttpStatusException
 import kz.aeromind.domain.MapStation
 import kz.aeromind.domain.StationReading
 import kz.aeromind.data.MissingKeyException
+import kz.aeromind.domain.Advice
 import kz.aeromind.domain.AdviceAction
 import kz.aeromind.repo
 import kz.aeromind.work.Scheduler
@@ -39,6 +40,8 @@ data class MapUi(
     val selected: MapStation? = null,
     val details: StationReading? = null,
     val detailsLoading: Boolean = false,
+    val advice: Advice? = null,
+    val adviceState: AdviceUi = AdviceUi.Idle,
 )
 
 data class ChatMessage(val fromUser: Boolean, val text: String, val actions: List<AdviceAction> = emptyList(), val error: Boolean = false)
@@ -65,6 +68,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val _map = MutableStateFlow(MapUi())
     val map = _map.asStateFlow()
     private var detailsJob: Job? = null
+    private var mapAdviceJob: Job? = null
 
     private var refreshJob: Job? = null
     private var chatJob: Job? = null
@@ -115,11 +119,34 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun selectStation(station: MapStation?) {
         detailsJob?.cancel()
-        _map.update { it.copy(selected = station, details = null, detailsLoading = station != null) }
+        mapAdviceJob?.cancel()
+        _map.update {
+            it.copy(
+                selected = station,
+                details = null,
+                detailsLoading = station != null,
+                advice = null,
+                adviceState = if (station == null) AdviceUi.Idle else if (repo.hasKey()) AdviceUi.Loading else AdviceUi.NoKey,
+            )
+        }
         if (station == null) return
         detailsJob = viewModelScope.launch {
             val details = runCatching { repo.stationDetails(station) }.getOrNull()
             _map.update { it.copy(details = details, detailsLoading = false) }
+        }
+        // Совет запрашивается параллельно с подробностями датчика.
+        if (!repo.hasKey()) return
+        mapAdviceJob = viewModelScope.launch {
+            val result = try {
+                repo.stationAdvice(station) to AdviceUi.Ready
+            } catch (_: MissingKeyException) {
+                null to AdviceUi.NoKey
+            } catch (e: AdviceUnavailable) {
+                null to AdviceUi.Error(e.message.orEmpty())
+            } catch (e: Exception) {
+                null to AdviceUi.Error(connectionError(e))
+            }
+            _map.update { if (it.selected?.id == station.id) it.copy(advice = result.first, adviceState = result.second) else it }
         }
     }
 
