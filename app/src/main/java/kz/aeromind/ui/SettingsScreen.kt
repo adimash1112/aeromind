@@ -130,7 +130,7 @@ fun SettingsScreen(
             Panel {
                 Heading("О данных")
                 Spacer(Modifier.height(4.dp))
-                Caption("Расчёт по городу: модель CAMS через Open-Meteo. Датчики: AirGradient и Sensor.Community, открытые лицензии. Карта: OpenFreeMap, OpenStreetMap. Уровни и меры — по AirNow (US EPA). Советы пишет ИИ и проверяет приложение; это не медицинская консультация.")
+                Caption("Расчёт по району: модель CAMS через Open-Meteo. Датчики: AirGradient и Sensor.Community, открытые лицензии. Карта: OpenFreeMap, OpenStreetMap. Уровни и меры — по AirNow (US EPA). Советы пишет ИИ и проверяет приложение; это не медицинская консультация.")
             }
         }
     }

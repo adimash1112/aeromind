@@ -13,8 +13,8 @@ interface AirModelProvider {
 interface StationProvider {
     suspend fun nearby(point: GeoPoint, now: Long): List<StationReading>
 
-    /** Все станции города со свежими замерами — для карты. */
-    suspend fun citywide(now: Long): List<MapStation>
+    /** Все станции Алматы и Алматинской области со свежими замерами — для карты. */
+    suspend fun regionwide(now: Long): List<MapStation>
 
     /** Подробности одной станции: время замера, расстояние, автор и лицензия. */
     suspend fun details(station: MapStation, from: GeoPoint, now: Long): StationReading?

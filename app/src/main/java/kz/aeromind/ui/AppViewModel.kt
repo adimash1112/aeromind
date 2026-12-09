@@ -107,7 +107,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (current.loading || (!force && System.currentTimeMillis() - current.loadedAt < 5 * 60_000)) return
         _map.update { it.copy(loading = true, failed = false) }
         viewModelScope.launch {
-            val result = runCatching { repo.cityStations() }
+            val result = runCatching { repo.regionStations() }
             _map.update {
                 result.fold(
                     { list -> it.copy(stations = list, loading = false, loadedAt = System.currentTimeMillis()) },
@@ -160,7 +160,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             _loading.value = true
             when (repo.locate()) {
                 is LocateResult.Ok -> _prompt.value = LocationPrompt.NONE
-                LocateResult.OutsideAlmaty -> _prompt.value = LocationPrompt.OUTSIDE
+                LocateResult.OutsideArea -> _prompt.value = LocationPrompt.OUTSIDE
                 LocateResult.Unavailable -> _prompt.value = LocationPrompt.UNAVAILABLE
             }
             _loading.value = false

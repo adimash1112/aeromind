@@ -18,7 +18,7 @@ import kz.aeromind.data.Settings
 import kz.aeromind.data.StationProvider
 import kz.aeromind.data.Storage
 import kz.aeromind.data.StoredAdvice
-import kz.aeromind.domain.ALMATY_DISTRICTS
+import kz.aeromind.domain.districtOf
 import kz.aeromind.domain.Advice
 import kz.aeromind.domain.AdviceContext
 import kz.aeromind.domain.AirSnapshot
@@ -36,7 +36,7 @@ import kz.aeromind.domain.buildContext
 import kz.aeromind.domain.buildMapContext
 import kz.aeromind.domain.mapAdvicePrompt
 import kz.aeromind.domain.chatPrompt
-import kz.aeromind.domain.isInAlmaty
+import kz.aeromind.domain.isInServiceArea
 import kz.aeromind.domain.nearestDistrict
 import kz.aeromind.domain.parseAdvice
 import kz.aeromind.domain.parseAnswer
@@ -44,7 +44,7 @@ import kz.aeromind.widget.Widgets
 
 sealed interface LocateResult {
     data class Ok(val place: Place) : LocateResult
-    data object OutsideAlmaty : LocateResult
+    data object OutsideArea : LocateResult
     data object Unavailable : LocateResult
 }
 
@@ -78,14 +78,14 @@ class AirRepository(
 
     suspend fun locate(): LocateResult {
         val fix = locator.current() ?: return LocateResult.Unavailable
-        if (!isInAlmaty(fix.point)) return LocateResult.OutsideAlmaty
+        if (!isInServiceArea(fix.point)) return LocateResult.OutsideArea
         val place = Place(fix.point, nearestDistrict(fix.point).name, fix.source, System.currentTimeMillis())
         setPlace(place)
         return LocateResult.Ok(place)
     }
 
     fun chooseDistrict(name: String) {
-        val district = ALMATY_DISTRICTS.first { it.name == name }
+        val district = districtOf(name) ?: return
         updateSettings { it.copy(manualDistrict = name) }
         setPlace(Place(district.center, district.name, LocationSource.DISTRICT, System.currentTimeMillis()))
     }
@@ -202,7 +202,7 @@ class AirRepository(
         return advice
     }
 
-    suspend fun cityStations(): List<MapStation> = stations.citywide(System.currentTimeMillis())
+    suspend fun regionStations(): List<MapStation> = stations.regionwide(System.currentTimeMillis())
 
     suspend fun stationDetails(station: MapStation): StationReading? {
         val from = _cache.value.place?.point ?: GeoPoint(station.lat, station.lon)

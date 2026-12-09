@@ -55,7 +55,7 @@ fun AirDial(aqi: Int?) {
     val number = remember { Animatable(if (preview) (aqi ?: 0).toFloat() else 0f) }
     LaunchedEffect(aqi) { position.animateTo(aqi?.let(::scalePosition) ?: 0f, spring(dampingRatio = 0.72f, stiffness = 45f)) }
     LaunchedEffect(aqi) { number.animateTo((aqi ?: 0).toFloat(), tween(900)) }
-    val spoken = if (category == null) "Оценки по городу нет" else "${category.title}. Индекс US AQI $aqi"
+    val spoken = if (category == null) "Оценки по району нет" else "${category.title}. Индекс US AQI $aqi"
     Box(
         Modifier.fillMaxWidth().widthIn(max = 420.dp).aspectRatio(1.55f)
             .clearAndSetSemantics { contentDescription = spoken },
@@ -98,7 +98,7 @@ fun AirDial(aqi: Int?) {
                 color = TextMain,
             )
             Text(
-                category?.title ?: "Нет оценки по городу",
+                category?.title ?: "Нет оценки по району",
                 modifier = Modifier.clip(CircleShape)
                     .background(category?.let { Color(it.color) } ?: SurfaceHigh)
                     .padding(horizontal = 18.dp, vertical = 7.dp),

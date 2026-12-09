@@ -17,17 +17,28 @@ data class Place(
     val source: LocationSource,
     val confirmedAt: Long,
 ) {
+    private val info get() = districtOf(district)
+
+    /** Название места без приписки о точности: «Медеуский район», «г. Конаев». */
+    val districtLabel: String get() = info?.label ?: "$district район"
+
+    /** Город Алматы или Алматинская область: по названию района, поэтому старые сохранённые места тоже читаются. */
+    val area: Area get() = info?.area ?: Area.CITY
+
+    /** От чего считаются расстояния, если место выбрано вручную. */
+    val centerPhrase: String get() = if (info?.isCity == true) "от центра города" else "от центра района"
+
     val label: String
         get() = when (source) {
-            LocationSource.PRECISE -> "$district район"
-            LocationSource.COARSE -> "≈ $district район"
-            LocationSource.DISTRICT -> "$district район"
+            LocationSource.PRECISE -> districtLabel
+            LocationSource.COARSE -> "≈ $districtLabel"
+            LocationSource.DISTRICT -> districtLabel
         }
     val accuracyNote: String?
         get() = when (source) {
             LocationSource.PRECISE -> null
             LocationSource.COARSE -> "Местоположение приблизительное, расстояния неточные"
-            LocationSource.DISTRICT -> "Расстояния считаются от центра района"
+            LocationSource.DISTRICT -> "Расстояния считаются $centerPhrase"
         }
 }
 

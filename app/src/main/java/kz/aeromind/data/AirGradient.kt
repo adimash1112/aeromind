@@ -26,6 +26,9 @@ import java.time.Instant
 private const val BASE = "https://map-data.airgradient.com/map/api/v1"
 private const val DAY_MS = 24 * HOUR_MS
 
+/** Рамка Алматинской области с запасом: город и область одним запросом (около 150 датчиков, ~27 КБ). */
+private const val REGION_BBOX = "xmin=75.1&ymin=42.4&xmax=80.9&ymax=46.3"
+
 @Serializable private data class AgLocation(
     val locationId: Long, val locationName: String = "", val latitude: Double, val longitude: Double,
     val provider: String = "", val sensorType: String = "",
@@ -52,7 +55,11 @@ private data class StationCache(
     val meta: Map<Long, StationMeta?> = emptyMap(),
 )
 
-/** Список станций кэшируется на сутки, метаданные и лицензия проверяются для каждой станции. */
+/**
+ * Список станций кэшируется на сутки, метаданные и лицензия проверяются для каждой станции.
+ * Станции берутся из списка городской агломерации Алматы и из запроса по всей области, чтобы датчики Талгара,
+ * Каскелена и других мест тоже находились рядом с выбранным районом.
+ */
 class AirGradientProvider(private val cacheFile: File) : StationProvider {
     private val lock = Mutex()
 
@@ -61,13 +68,14 @@ class AirGradientProvider(private val cacheFile: File) : StationProvider {
         if (stored != null && now - stored.fetchedAt < DAY_MS) return stored
         val fresh = runCatching {
             val list = JSON.decodeFromString<AgLocations>(getText("$BASE/urban-centers/GHS/2847/locations"))
-            StationCache(
-                fetchedAt = now,
-                stations = list.items
-                    // Эталонные станции AirNow приходят через OpenAQ и не отдают текущие замеры.
-                    .filter { it.provider != "AirNow" }
-                    .map { Station(it.locationId, it.locationName.trim(), it.latitude, it.longitude, it.provider) },
-            )
+            val urban = list.items
+                // Эталонные станции AirNow приходят через OpenAQ и не отдают текущие замеры.
+                .filter { it.provider != "AirNow" }
+                .map { Station(it.locationId, it.locationName.trim(), it.latitude, it.longitude, it.provider) }
+            val known = urban.mapTo(HashSet()) { it.id }
+            val region = runCatching { regionPoints().map { it.first } }.getOrDefault(emptyList())
+                .filter { it.id !in known && it.provider != "AirNow" }
+            StationCache(fetchedAt = now, stations = urban + region)
         }.getOrElse { if (stored != null) return stored else throw it }
         save(fresh)
         fresh
@@ -110,14 +118,19 @@ class AirGradientProvider(private val cacheFile: File) : StationProvider {
         return result
     }
 
-    override suspend fun citywide(now: Long): List<MapStation> = coroutineScope {
-        val url = "$BASE/measurements/current/cluster?xmin=76.70&ymin=43.03&xmax=77.15&ymax=43.45&zoom=14&measure=pm25"
-        val points = JSON.decodeFromString<AgPoints>(getText(url)).data.mapNotNull { p ->
+    /** Датчики со свежим замером PM2.5 по всей рамке области: станция и значение. */
+    private suspend fun regionPoints(): List<Pair<Station, Double>> {
+        val url = "$BASE/measurements/current/cluster?$REGION_BBOX&zoom=14&measure=pm25"
+        return JSON.decodeFromString<AgPoints>(getText(url)).data.mapNotNull { p ->
             val id = p.locationId ?: return@mapNotNull null
             val value = p.value?.takeIf(::isPlausibleConcentration) ?: return@mapNotNull null
             if (p.type != "sensor" || p.latitude == null || p.longitude == null) return@mapNotNull null
             Station(id, p.locationName.orEmpty().trim(), p.latitude, p.longitude, p.dataSource) to value
         }.distinctBy { it.first.id }
+    }
+
+    override suspend fun regionwide(now: Long): List<MapStation> = coroutineScope {
+        val points = regionPoints()
 
         // Лицензию проверяем у каждой станции; ответы кэшируются на сутки вместе со списком.
         val known = cache(now).meta

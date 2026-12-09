@@ -35,7 +35,7 @@ object Notifier {
         if (alerts.isEmpty() || !canNotify(context)) return
         val worst = alerts.maxBy { it.aqi }
         val lines = alerts.sortedBy { it.source.ordinal }.map { a ->
-            if (a.source == AlertSource.MODEL) "По расчёту для города (US AQI ${a.aqi}, модель CAMS)"
+            if (a.source == AlertSource.MODEL) "По расчёту для района (US AQI ${a.aqi}, модель CAMS)"
             else "По станции рядом (индекс ${a.aqi}, расчёт NowCast)"
         }
         val advice = if (worst.category.level >= AqiCategory.UNHEALTHY.level) "Лучше меньше быть на улице."

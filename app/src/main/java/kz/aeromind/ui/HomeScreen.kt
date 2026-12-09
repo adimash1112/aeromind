@@ -35,6 +35,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -57,7 +58,8 @@ import androidx.compose.ui.unit.sp
 import kz.aeromind.R
 import kz.aeromind.data.Cache
 import kz.aeromind.data.StoredAdvice
-import kz.aeromind.domain.ALMATY_DISTRICTS
+import kz.aeromind.domain.ALL_DISTRICTS
+import kz.aeromind.domain.Area
 import kz.aeromind.domain.AirSnapshot
 import kz.aeromind.domain.AqiCategory
 import kz.aeromind.domain.LocationSource
@@ -129,8 +131,12 @@ fun HomeScreen(
     }
     val sheet = prompt == LocationPrompt.CHOOSE_DISTRICT || prompt == LocationPrompt.OUTSIDE || prompt == LocationPrompt.UNAVAILABLE
     if (sheet && cache.place != null) {
-        ModalBottomSheet(onDismissRequest = actions.dismissPrompt, containerColor = Surface) {
-            Column(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 24.dp).navigationBarsPadding()) {
+        ModalBottomSheet(
+            onDismissRequest = actions.dismissPrompt,
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            containerColor = Surface,
+        ) {
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 24.dp).navigationBarsPadding()) {
                 DistrictPicker(prompt, cache.place.district, actions.district)
                 Spacer(Modifier.height(12.dp))
                 FilledTonalButton(onClick = actions.askPermission) { Text("Определить по геолокации") }
@@ -146,7 +152,14 @@ private fun Header(cache: Cache, loading: Boolean, alertsOn: Boolean, actions: H
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f).clickable(onClickLabel = "Выбрать район", onClick = actions.pickDistrict).padding(vertical = 4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Алматы", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = TextMain)
+                val area = cache.place?.area
+                Text(
+                    area?.title ?: "Алматы",
+                    fontSize = if (area == Area.REGION) 19.sp else 22.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = TextMain,
+                    maxLines = 1,
+                )
                 Spacer(Modifier.width(4.dp))
                 Ic(R.drawable.ic_chevron_down, null, TextMuted, 22.dp)
             }
@@ -185,20 +198,24 @@ private fun PermissionCard(actions: HomeActions) = Panel {
 private fun DistrictPicker(prompt: LocationPrompt, current: String?, onDistrict: (String) -> Unit) {
     Heading(
         when (prompt) {
-            LocationPrompt.OUTSIDE -> "Вы не в Алматы"
+            LocationPrompt.OUTSIDE -> "Вы вне Алматы и области"
             LocationPrompt.UNAVAILABLE -> "Не получилось найти вас"
-            else -> "Выберите район"
+            else -> "Выберите место"
         },
     )
     Spacer(Modifier.height(4.dp))
     Caption(
-        if (prompt == LocationPrompt.OUTSIDE) "Пока приложение работает только для Алматы. Можно посмотреть любой район."
-        else "Расстояния будем считать от середины района.",
+        if (prompt == LocationPrompt.OUTSIDE) "Приложение работает для Алматы и Алматинской области. Можно посмотреть любой район."
+        else "Расстояния будем считать от середины района или от райцентра.",
     )
-    Spacer(Modifier.height(10.dp))
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        ALMATY_DISTRICTS.forEach { d ->
-            FilterChip(selected = d.name == current, onClick = { onDistrict(d.name) }, label = { Text(d.name) })
+    Area.entries.forEach { area ->
+        Spacer(Modifier.height(14.dp))
+        Text(area.title, fontSize = 15.sp, fontWeight = FontWeight.Medium, color = TextMuted)
+        Spacer(Modifier.height(6.dp))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ALL_DISTRICTS.filter { it.area == area }.forEach { d ->
+                FilterChip(selected = d.name == current, onClick = { onDistrict(d.name) }, label = { Text(d.name) })
+            }
         }
     }
 }
@@ -240,8 +257,8 @@ private fun NoData(snapshot: AirSnapshot?, onRetry: () -> Unit) = Panel {
 private fun Verdict(s: AirSnapshot, now: Long) = Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
     AirDial(s.freshModel(now)?.usAqi)
     Caption(
-        if (s.freshModel(now) != null) "Расчёт по городу (модель CAMS) · обновлено ${clock(s.fetchedAt)}"
-        else "Расчёта по городу нет, смотрите замер рядом",
+        if (s.freshModel(now) != null) "Расчёт по району (модель CAMS) · обновлено ${clock(s.fetchedAt)}"
+        else "Расчёта по району нет, смотрите замер рядом",
         center = true,
     )
 }
@@ -267,7 +284,7 @@ private fun Nearby(s: AirSnapshot, now: Long) = Panel {
         Caption("мкг/м³ · PM2.5", Modifier.padding(bottom = 5.dp))
     }
     Spacer(Modifier.height(8.dp))
-    val from = if (s.place.source == LocationSource.DISTRICT) "от центра района" else "от вас"
+    val from = if (s.place.source == LocationSource.DISTRICT) s.place.centerPhrase else "от вас"
     Caption("Датчик «${station.station.name}», ${distance(station.distanceM)} $from, замер в ${clock(station.measuredAt)}")
     compare(s, now)?.takeIf { it.notable }?.let { c ->
         Spacer(Modifier.height(10.dp))
@@ -339,7 +356,7 @@ private fun Pollutants(s: AirSnapshot, now: Long) {
     val model = s.freshModel(now)
     val station = s.nearest(now)
     fun fromModel(kind: Pollutant, value: Double?) =
-        PollutantValue(kind, value, model?.pollutantAqi?.get(kind)?.let(AqiCategory::of), "расчёт по городу")
+        PollutantValue(kind, value, model?.pollutantAqi?.get(kind)?.let(AqiCategory::of), "расчёт по району")
     val items = listOf(
         station?.let { PollutantValue(Pollutant.PM25, it.pm25, AqiCategory.of(pm25ToAqi(it.pm25)), "датчик рядом") }
             ?: fromModel(Pollutant.PM25, model?.pm25),
@@ -389,7 +406,7 @@ private fun Sources(s: AirSnapshot, now: Long) {
         AnimatedVisibility(open) {
             Column {
                 Spacer(Modifier.height(10.dp))
-                Text("Расчёт по городу", fontWeight = FontWeight.Medium, color = TextMain)
+                Text("Расчёт по району", fontWeight = FontWeight.Medium, color = TextMain)
                 Caption("Модель Copernicus (CAMS) через Open-Meteo. Это оценка для большой территории, а не замер на улице. Координаты округлены примерно до 1 км.")
                 Link("open-meteo.com", "https://open-meteo.com/en/docs/air-quality-api", uri)
                 s.model?.let { Caption("Час оценки: ${clock(it.time)}") }

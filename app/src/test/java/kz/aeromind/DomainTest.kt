@@ -175,4 +175,42 @@ class DomainTest {
         assertFalse(mapAdvicePrompt(ctx).contains("Samal"))
         assertTrue(mapAdvicePrompt(ctx).contains("station_pm25"))
     }
+
+    @Test fun districtNamesAreUniqueAndCentersInsideServiceArea() {
+        assertEquals(ALL_DISTRICTS.size, ALL_DISTRICTS.map { it.name }.toSet().size)
+        assertEquals(8, ALMATY_DISTRICTS.size)
+        assertEquals(10, REGION_DISTRICTS.size)
+        ALL_DISTRICTS.forEach { assertTrue("${it.name} вне зоны работы", isInServiceArea(it.center)) }
+    }
+
+    @Test fun regionPlacesAreFoundByLocation() {
+        // Талгар, Каскелен, Конаев и Нарынкол: свой район, а не ближайший городской.
+        assertEquals("Талгарский", nearestDistrict(GeoPoint(43.30, 77.24)).name)
+        assertEquals("Карасайский", nearestDistrict(GeoPoint(43.20, 76.63)).name)
+        assertEquals("Конаев", nearestDistrict(GeoPoint(43.87, 77.06)).name)
+        assertEquals("Райымбекский", nearestDistrict(GeoPoint(42.73, 80.17)).name)
+        // Центр Алматы остаётся городским районом.
+        assertEquals(Area.CITY, nearestDistrict(GeoPoint(43.238, 76.945)).area)
+    }
+
+    @Test fun serviceAreaCutsOffNeighbours() {
+        assertTrue(isInServiceArea(GeoPoint(43.24, 76.91)))     // Алматы
+        assertTrue(isInServiceArea(GeoPoint(43.01, 79.23)))     // Кеген
+        assertFalse(isInServiceArea(GeoPoint(42.87, 74.59)))    // Бишкек
+        assertFalse(isInServiceArea(GeoPoint(42.65, 77.08)))    // Чолпон-Ата
+        assertFalse(isInServiceArea(GeoPoint(45.02, 78.37)))    // Талдыкорган, Жетысуская область
+        assertFalse(isInServiceArea(GeoPoint(51.17, 71.43)))    // Астана
+    }
+
+    @Test fun placeLabelsForRegion() {
+        val konaev = Place(GeoPoint(43.867, 77.063), "Конаев", LocationSource.DISTRICT, now)
+        assertEquals("г. Конаев", konaev.label)
+        assertEquals(Area.REGION, konaev.area)
+        assertEquals("Расстояния считаются от центра города", konaev.accuracyNote)
+        val talgar = Place(GeoPoint(43.30, 77.24), "Талгарский", LocationSource.COARSE, now)
+        assertEquals("≈ Талгарский район", talgar.label)
+        // Старое сохранённое место читается как раньше.
+        assertEquals("Медеуский район", Place(GeoPoint(43.24, 76.96), "Медеуский", LocationSource.PRECISE, now).label)
+        assertEquals(Area.CITY, place.area)
+    }
 }
