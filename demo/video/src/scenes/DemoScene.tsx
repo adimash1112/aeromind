@@ -1,23 +1,26 @@
 import { Video } from "@remotion/media";
-import { AbsoluteFill, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { C, ease } from "../theme";
 import { Scene } from "./Scene";
 
-/** Длина записи экрана в секундах (файл public/app-demo.mp4). */
-export const DEMO_SECONDS = 76.2;
+/** Длина записи экрана приложения (public/app-demo.mp4) и записи виджета (public/widget-demo.mp4), секунды. */
+export const APP_SECONDS = 68;
+export const WIDGET_SECONDS = 12;
+export const DEMO_SECONDS = APP_SECONDS + WIDGET_SECONDS;
 
 type Caption = { from: number; to: number; title: string; text: string };
 
 // Время в секундах от начала записи; совпадает с тем, что происходит на экране телефона.
 const CAPTIONS: Caption[] = [
-  { from: 0, to: 8.5, title: "Басты экран", text: "Ауа индексі және қарапайым тілмен қорытынды" },
-  { from: 8.5, to: 15.5, title: "Жақын датчик", text: "Қолданба оны қала есебімен салыстырып, айырмашылықты түсіндіреді" },
-  { from: 15.5, to: 22.5, title: "ЖИ-агент кеңесі", text: "Қысқа, ғылыми терминсіз" },
-  { from: 22.5, to: 29, title: "Көрсеткіштер және болжам", text: "Төрт зат және 6 сағаттық болжам" },
-  { from: 29, to: 33.5, title: "Карта", text: "Алматыдағы 137 датчик, түсі шаң деңгейін көрсетеді" },
-  { from: 33.5, to: 48.2, title: "Деректер қайдан", text: "Әр датчикте автор, лицензия және сілтеме көрінеді" },
-  { from: 48.2, to: 55.3, title: "ЖИ-агентке сұрақ", text: "«Баламен серуендеуге бола ма?»" },
-  { from: 55.3, to: 76.2, title: "Жаңа деректер бойынша жауап", text: "Көрсетпес бұрын жауап ережелер бойынша тексеріледі" },
+  { from: 0, to: 7, title: "Басты экран", text: "Ауа индексі және қарапайым тілмен қорытынды" },
+  { from: 7, to: 12.5, title: "Жақын датчик", text: "Қолданба оны қала есебімен салыстырып, айырмашылықты түсіндіреді" },
+  { from: 12.5, to: 18, title: "ЖИ-агент кеңесі", text: "Қысқа, ғылыми терминсіз" },
+  { from: 18, to: 29, title: "Көрсеткіштер және болжам", text: "Төрт зат және 6 сағаттық болжам" },
+  { from: 29, to: 35.5, title: "Ашық түсті карта", text: "Алматыдағы 136 датчик, түсі шаң деңгейін көрсетеді" },
+  { from: 35.5, to: 50, title: "Датчикті басыңыз", text: "Нөмірді басқанда, дәл сол жерге арналған қысқа ЖИ кеңесі шығады" },
+  { from: 50, to: 53.5, title: "ЖИ-агентке сұрақ", text: "«Баламен серуендеуге бола ма?»" },
+  { from: 53.5, to: 68, title: "Жаңа деректер бойынша жауап", text: "Көрсетпес бұрын жауап ережелер бойынша тексеріледі" },
+  { from: 68, to: 80, title: "Виджет", text: "Экранда ЖИ кеңесі, көрсеткіштер және «Қайта тексеру» түймесі" },
 ];
 
 const CaptionView: React.FC<{ c: Caption }> = ({ c }) => {
@@ -38,6 +41,9 @@ const CaptionView: React.FC<{ c: Caption }> = ({ c }) => {
 
 export const DemoScene: React.FC = () => {
   const { fps } = useVideoConfig();
+  const frame = useCurrentFrame();
+  const appFrames = Math.round(APP_SECONDS * fps);
+  const widget = frame >= appFrames;
   return (
     <Scene eyebrow="Демо · телефоннан нақты жазба">
       <AbsoluteFill>
@@ -47,22 +53,28 @@ export const DemoScene: React.FC = () => {
           ))}
         </div>
         <div style={{ position: "absolute", left: 0, bottom: 0, width: 1000, fontSize: 28, color: C.muted, lineHeight: 1.4 }}>
-          Жазба сәтіндегі Алматының нақты деректері, 2026 жылғы 9 желтоқсан. Ештеңе монтаждалмаған және ауыстырылмаған. Қолданба интерфейсі қазір орыс тілінде.
+          Жазба сәтіндегі Алматының нақты деректері, 2026 жылғы 9 желтоқсан. Экран жазбасы өзгертілмеген: тек жоғарғы жол мен виджеттің айналасы қиылған. Қолданба интерфейсі қазір орыс тілінде.
         </div>
         <div
           style={{
             position: "absolute",
-            right: 60,
+            right: widget ? 20 : 60,
             top: 0,
-            width: 405,
-            height: 860,
-            borderRadius: 52,
+            width: widget ? 520 : 405,
+            height: widget ? 839 : 860,
+            borderRadius: widget ? 40 : 52,
             border: `3px solid ${C.ink}`,
             overflow: "hidden",
             background: "#0D1713",
           }}
         >
-          <Video src={staticFile("app-demo.mp4")} style={{ width: "100%", height: "100%", objectFit: "cover" }} durationInFrames={Math.round(DEMO_SECONDS * fps)} muted />
+          {widget ? (
+            <Sequence from={appFrames} durationInFrames={Math.round(WIDGET_SECONDS * fps)}>
+              <Video src={staticFile("widget-demo.mp4")} style={{ width: "100%", height: "100%", objectFit: "cover" }} muted />
+            </Sequence>
+          ) : (
+            <Video src={staticFile("app-demo.mp4")} style={{ width: "100%", height: "100%", objectFit: "cover" }} durationInFrames={appFrames} muted />
+          )}
         </div>
       </AbsoluteFill>
     </Scene>
