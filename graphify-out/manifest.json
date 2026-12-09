@@ -12,9 +12,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/kz/aeromind/AirRepository.kt": {
-    "mtime": 1796714574.131145,
-    "seen": 1796715170.1379688,
-    "ast_hash": "9919c42bd742040659bed9c0dd043bf5",
+    "mtime": 1796798821.553763,
+    "seen": 1796800668.593569,
+    "ast_hash": "6d66f13ea6fd86529178a1f40ff10ed1",
     "semantic_hash": ""
   },
   "app/src/main/java/kz/aeromind/MainActivity.kt": {
@@ -72,9 +72,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/kz/aeromind/domain/Advice.kt": {
-    "mtime": 1796714574.1307461,
-    "seen": 1796715170.137978,
-    "ast_hash": "ea7d6e8604028dd2ca0caf3b57708651",
+    "mtime": 1796798821.5533092,
+    "seen": 1796800668.59358,
+    "ast_hash": "a1ee5bed57bc93c805004d44b1ef3217",
     "semantic_hash": ""
   },
   "app/src/main/java/kz/aeromind/domain/Alerts.kt": {
@@ -114,9 +114,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/kz/aeromind/ui/AppViewModel.kt": {
-    "mtime": 1796714797.6309693,
-    "seen": 1796715170.137984,
-    "ast_hash": "0c494f379e24b4756751a2e79fd62f00",
+    "mtime": 1796798821.5540757,
+    "seen": 1796800668.593587,
+    "ast_hash": "f6bb7001f98ddccb6ac16bdf23dc43c3",
     "semantic_hash": ""
   },
   "app/src/main/java/kz/aeromind/ui/Charts.kt": {
@@ -132,21 +132,21 @@
     "semantic_hash": ""
   },
   "app/src/main/java/kz/aeromind/ui/Components.kt": {
-    "mtime": 1796715132.612215,
-    "seen": 1796715170.137986,
-    "ast_hash": "1dc1359796acf512b316d043f6233d01",
+    "mtime": 1796798821.554457,
+    "seen": 1796800668.59359,
+    "ast_hash": "f32025228b585255c7110ac56f759ba7",
     "semantic_hash": ""
   },
   "app/src/main/java/kz/aeromind/ui/HomeScreen.kt": {
-    "mtime": 1796715132.6132982,
-    "seen": 1796715170.1379871,
-    "ast_hash": "cb7a2f9ff2a090f0625282bfd0b1d695",
+    "mtime": 1796798828.7039616,
+    "seen": 1796800668.593591,
+    "ast_hash": "26497961add2beca1135ae5d12832d51",
     "semantic_hash": ""
   },
   "app/src/main/java/kz/aeromind/ui/MapScreen.kt": {
-    "mtime": 1796714797.6365607,
-    "seen": 1796715170.137988,
-    "ast_hash": "2ef89a46b7dae571b51e623cccd2d5bb",
+    "mtime": 1796799464.1821353,
+    "seen": 1796800668.593591,
+    "ast_hash": "3f00b0946e8523eec451bca23a53d4f9",
     "semantic_hash": ""
   },
   "app/src/main/java/kz/aeromind/ui/Onboarding.kt": {
@@ -168,9 +168,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/kz/aeromind/widget/Widgets.kt": {
-    "mtime": 1796714574.1320117,
-    "seen": 1796715170.13799,
-    "ast_hash": "2fb94ab075486160ed93f00f360899af",
+    "mtime": 1796799982.3605168,
+    "seen": 1796800668.5935948,
+    "ast_hash": "9da4a0737108cf1726dea64a6031f9ed",
     "semantic_hash": ""
   },
   "app/src/main/java/kz/aeromind/work/AirCheckWorker.kt": {
@@ -192,9 +192,9 @@
     "semantic_hash": ""
   },
   "app/src/test/java/kz/aeromind/DomainTest.kt": {
-    "mtime": 1796714834.5348234,
-    "seen": 1796715170.1379929,
-    "ast_hash": "33a4eede363bed3bf4b61971234b5f5f",
+    "mtime": 1796798906.5695877,
+    "seen": 1796800668.5936,
+    "ast_hash": "2f7d8665bb1c7e8c0f6e092cedf2da27",
     "semantic_hash": ""
   },
   "build.gradle.kts": {
@@ -216,9 +216,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796796307.5569973,
-    "seen": 1796796595.1506088,
-    "ast_hash": "4aa0234a88f3495c0b84b459c8b4a234",
+    "mtime": 1796800645.8595579,
+    "seen": 1796800668.593621,
+    "ast_hash": "dec5b6a9e2ba6859edebdcf0a4510f6e",
     "semantic_hash": ""
   },
   "demo/video/eslint.config.mjs": {
@@ -330,9 +330,9 @@
     "semantic_hash": ""
   },
   "demo/README.md": {
-    "mtime": 1796796307.696973,
-    "seen": 1796796595.15061,
-    "ast_hash": "02bbc69b490db13088dff3d3fd2e6e3c",
+    "mtime": 1796800645.8598435,
+    "seen": 1796800668.593622,
+    "ast_hash": "33f8fbf36bb7bb847e4a037a1519f6e1",
     "semantic_hash": ""
   },
   "demo/video/README.md": {
@@ -342,21 +342,21 @@
     "semantic_hash": ""
   },
   "docs/README.md": {
-    "mtime": 1796796325.4723907,
-    "seen": 1796796595.1506119,
-    "ast_hash": "54dcce1efa3568a5e4760977e1f641fe",
+    "mtime": 1796800645.8597217,
+    "seen": 1796800668.593624,
+    "ast_hash": "6bfbed77ebc8a84d77e7ae087e751ddd",
     "semantic_hash": ""
   },
   "docs/presentation-src/index.html": {
-    "mtime": 1796796023.6528952,
-    "seen": 1796796595.150613,
-    "ast_hash": "d99858ff97bb4b20b6e661fd2e2f5e58",
+    "mtime": 1796800652.5173295,
+    "seen": 1796800668.593625,
+    "ast_hash": "8266266c5e43894dce69128efd1cf11e",
     "semantic_hash": ""
   },
   "docs/presentation-src/index.template.html": {
-    "mtime": 1796796023.6219134,
-    "seen": 1796796595.150614,
-    "ast_hash": "03585485d076518f76760b5ed3a90c27",
+    "mtime": 1796800645.8601308,
+    "seen": 1796800668.593626,
+    "ast_hash": "7e51e0eb11fe9d31ea13373c915e895f",
     "semantic_hash": ""
   },
   "models/README.md": {
@@ -366,27 +366,27 @@
     "semantic_hash": ""
   },
   "docs/presentation.pdf": {
-    "mtime": 1796796036.9715817,
-    "seen": 1796796595.150615,
-    "ast_hash": "a6fd2ebfd0dd87386894d94b75a52bbc",
+    "mtime": 1796800655.0661361,
+    "seen": 1796800668.593628,
+    "ast_hash": "68256ed529e61c2b62f4fa5f5069b01a",
     "semantic_hash": ""
   },
   "docs/presentation-src/assets/chat.png": {
-    "mtime": 1796795939.3178031,
-    "seen": 1796796595.1506162,
-    "ast_hash": "22843a884da1a19bf22ed3749a5b36e9",
+    "mtime": 1796800158.1132398,
+    "seen": 1796800668.5936298,
+    "ast_hash": "b8a49128a2ba654e2f15c946c382411e",
     "semantic_hash": ""
   },
   "demo/video/src/scenes/DemoScene.tsx": {
-    "mtime": 1796796068.4177945,
-    "seen": 1796796595.1505978,
-    "ast_hash": "9a948e9ed582c7679fb3244feefb5b08",
+    "mtime": 1796800523.4589617,
+    "seen": 1796800668.5936089,
+    "ast_hash": "ee83c459925bb1a2fd24d226766767ac",
     "semantic_hash": ""
   },
   "docs/presentation-src/build.py": {
-    "mtime": 1796795971.267789,
-    "seen": 1796796595.150605,
-    "ast_hash": "ed200c5a4ba62db8e31de79a3eecce6d",
+    "mtime": 1796800205.6080124,
+    "seen": 1796800668.593617,
+    "ast_hash": "8bf65d83ea2f5fe11ff7ad6ff5aa14c7",
     "semantic_hash": ""
   },
   "docs/presentation-src/stats.json": {
@@ -396,39 +396,75 @@
     "semantic_hash": ""
   },
   "docs/presentation-src/assets/home.png": {
-    "mtime": 1796795939.0897846,
-    "seen": 1796796595.1506171,
-    "ast_hash": "84a325ea95bdc914e607820f88f5c787",
+    "mtime": 1796800157.8630273,
+    "seen": 1796800668.593631,
+    "ast_hash": "4d40bdbb08b651f1dfcd523c08c873c6",
     "semantic_hash": ""
   },
   "docs/presentation-src/assets/map.png": {
-    "mtime": 1796795939.2175775,
-    "seen": 1796796595.150618,
-    "ast_hash": "303507c0a95b43a68354c23137bc7d69",
+    "mtime": 1796800158.013545,
+    "seen": 1796800668.593632,
+    "ast_hash": "3fba7ca889fdd5150c46b79741343add",
     "semantic_hash": ""
   },
   "docs/screenshots/chat.png": {
-    "mtime": 1796796307.5376298,
-    "seen": 1796796595.1506188,
-    "ast_hash": "22843a884da1a19bf22ed3749a5b36e9",
+    "mtime": 1796800158.797805,
+    "seen": 1796800668.5936341,
+    "ast_hash": "b8a49128a2ba654e2f15c946c382411e",
     "semantic_hash": ""
   },
   "docs/screenshots/home.png": {
-    "mtime": 1796796307.5322354,
-    "seen": 1796796595.15062,
-    "ast_hash": "84a325ea95bdc914e607820f88f5c787",
+    "mtime": 1796800158.7969193,
+    "seen": 1796800668.593635,
+    "ast_hash": "4d40bdbb08b651f1dfcd523c08c873c6",
     "semantic_hash": ""
   },
   "docs/screenshots/map.png": {
-    "mtime": 1796796307.5351682,
-    "seen": 1796796595.150621,
-    "ast_hash": "303507c0a95b43a68354c23137bc7d69",
+    "mtime": 1796800158.797345,
+    "seen": 1796800668.593635,
+    "ast_hash": "3fba7ca889fdd5150c46b79741343add",
     "semantic_hash": ""
   },
   "demo/video/public/app-demo.mp4": {
-    "mtime": 1796795737.0517154,
-    "seen": 1796796595.150621,
-    "ast_hash": "be2f8e8f0bdfeda1395e3303775093bd",
+    "mtime": 1796800499.3762276,
+    "seen": 1796800668.5936372,
+    "ast_hash": "30cbe5af6e081ec0e9c63e6fb4cc198b",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/kz/aeromind/work/RecheckWorker.kt": {
+    "mtime": 1796798906.5462222,
+    "seen": 1796800668.593598,
+    "ast_hash": "bfcca275d9b83c45f977b3716f36f62d",
+    "semantic_hash": ""
+  },
+  "app/src/main/res/drawable-nodpi/widget_preview_large.png": {
+    "mtime": 1796800217.8879235,
+    "seen": 1796800668.593628,
+    "ast_hash": "b2203b6f7059c760c4251ef5de019984",
+    "semantic_hash": ""
+  },
+  "app/src/main/res/drawable-nodpi/widget_preview_small.png": {
+    "mtime": 1796800227.1254537,
+    "seen": 1796800668.593629,
+    "ast_hash": "4b9d2c84c516a921f5ac3995bdaa6d9d",
+    "semantic_hash": ""
+  },
+  "docs/presentation-src/assets/widgets.png": {
+    "mtime": 1796800227.2318518,
+    "seen": 1796800668.593633,
+    "ast_hash": "1456b02e55165e50e6f461c2affc8eff",
+    "semantic_hash": ""
+  },
+  "docs/screenshots/widgets.png": {
+    "mtime": 1796800227.2368147,
+    "seen": 1796800668.593636,
+    "ast_hash": "1456b02e55165e50e6f461c2affc8eff",
+    "semantic_hash": ""
+  },
+  "demo/video/public/widget-demo.mp4": {
+    "mtime": 1796800499.870598,
+    "seen": 1796800668.593638,
+    "ast_hash": "d74cc4dc13ffe8b149eb819217e482c9",
     "semantic_hash": ""
   },
   "demo/video/package-lock.json": {
