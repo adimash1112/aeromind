@@ -69,7 +69,8 @@ AeroMind берёт данные из двух источников, сравн�
 ## Демо
 
 - Видео (2–3 мин): **[ЗАПОЛНИТЬ: ссылка на YouTube или Google Drive]**
-- Презентация: `docs/presentation.pdf` **[ЗАПОЛНИТЬ: файл появится до защиты]**
+- Презентация: [docs/presentation.pdf](docs/presentation.pdf), исходники слайдов в `docs/presentation-src/`
+- Исходники видео (Remotion): `demo/video/`
 
 ## Команда
 
