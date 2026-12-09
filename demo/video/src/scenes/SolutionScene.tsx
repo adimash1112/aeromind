@@ -17,12 +17,12 @@ const Row: React.FC<{ n: string; q: string; a: string; delay: number }> = ({ n, 
 export const SolutionScene: React.FC = () => {
   const t = useProgress(0, 26);
   return (
-    <Scene eyebrow="Решение">
-      <div style={{ fontSize: 92, fontWeight: 700, letterSpacing: "-0.02em", opacity: t, translate: `0px ${(1 - t) * 28}px` }}>AeroMind отвечает на три вопроса</div>
+    <Scene eyebrow="Шешім">
+      <div style={{ fontSize: 92, fontWeight: 700, letterSpacing: "-0.02em", opacity: t, translate: `0px ${(1 - t) * 28}px` }}>AeroMind үш сұраққа жауап береді</div>
       <div style={{ marginTop: 50 }}>
-        <Row n="1" q="Что у меня за окном?" a="датчик рядом и расчёт по городу, с пояснением, кто что показывает" delay={30} />
-        <Row n="2" q="Что мне делать?" a="короткий совет ИИ-агента обычными словами" delay={62} />
-        <Row n="3" q="Когда станет хуже?" a="прогноз на 6 часов, карта, уведомления и виджеты" delay={94} />
+        <Row n="1" q="Терезенің сыртында не бар?" a="жақын датчик және қала бойынша есеп, қайсысы нені көрсететіні түсіндіріледі" delay={30} />
+        <Row n="2" q="Мен не істеуім керек?" a="ЖИ-агенттің қарапайым сөзбен жазған қысқа кеңесі" delay={62} />
+        <Row n="3" q="Қашан нашарлайды?" a="6 сағаттық болжам, карта, хабарландырулар және виджеттер" delay={94} />
       </div>
     </Scene>
   );

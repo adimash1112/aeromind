@@ -3,7 +3,7 @@ import { DAYS_OVER, DAYS_TOTAL, MONTHS, VALUES, WHO_DAILY } from "../data";
 import { C, ease, useProgress } from "../theme";
 import { Scene } from "./Scene";
 
-const W = 1640, H = 420, L = 90, R = 260, T = 40, B = 70;
+const W = 1640, H = 420, L = 120, R = 260, T = 40, B = 70;
 const PW = W - L - R, PH = H - T - B, YMAX = 40;
 const SLOT = PW / 12, BW = 70;
 const y = (v: number) => T + PH - (v / YMAX) * PH;
@@ -17,8 +17,8 @@ export const ChartScene: React.FC = () => {
   const imax = VALUES.indexOf(Math.max(...VALUES));
   const imin = VALUES.indexOf(Math.min(...VALUES));
   return (
-    <Scene eyebrow="Это не только один день">
-      <div style={{ fontSize: 84, fontWeight: 700, letterSpacing: "-0.02em", lineHeight: 1.05 }}>Зимой смог держится месяцами</div>
+    <Scene eyebrow="Бұл бір күн ғана емес">
+      <div style={{ fontSize: 84, fontWeight: 700, letterSpacing: "-0.02em", lineHeight: 1.05 }}>Қыста түтін айлап тұрып алады</div>
       <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ marginTop: 10 }}>
         {[0, 10, 20, 30, 40].map((g) => (
           <g key={g}>
@@ -52,24 +52,24 @@ export const ChartScene: React.FC = () => {
         })}
         <line x1={L} x2={L + (PW + 28) * who} y1={y(WHO_DAILY)} y2={y(WHO_DAILY)} stroke={C.ink} strokeWidth={3} strokeDasharray="10 8" />
         <g opacity={who}>
-          <text x={L + PW + 42} y={y(WHO_DAILY) - 6} fontSize={30} fontWeight={700} fill={C.ink}>Норма ВОЗ</text>
-          <text x={L + PW + 42} y={y(WHO_DAILY) + 30} fontSize={24} fill={C.muted}>15 мкг/м³ в сутки</text>
+          <text x={L + PW + 42} y={y(WHO_DAILY) - 6} fontSize={30} fontWeight={700} fill={C.ink}>ДДҰ нормасы</text>
+          <text x={L + PW + 42} y={y(WHO_DAILY) + 30} fontSize={24} fill={C.muted}>тәулігіне 15 мкг/м³</text>
         </g>
       </svg>
       <div style={{ display: "flex", gap: 110, marginTop: 10, opacity: calls }}>
         <div>
           <div style={{ fontSize: 64, fontWeight: 700, letterSpacing: "-0.03em", fontVariantNumeric: "tabular-nums" }}>
-            {Math.round(count)} из {DAYS_TOTAL}
+            {DAYS_TOTAL} күннің {Math.round(count)}-сі
           </div>
-          <div style={{ fontSize: 30, color: C.muted }}>дней выше суточной нормы ВОЗ</div>
+          <div style={{ fontSize: 30, color: C.muted }}>ДДҰ-ның тәуліктік нормасынан жоғары күндер</div>
         </div>
         <div>
-          <div style={{ fontSize: 64, fontWeight: 700, letterSpacing: "-0.03em" }}>90 из 90</div>
-          <div style={{ fontSize: 30, color: C.muted }}>зимних дней выше нормы</div>
+          <div style={{ fontSize: 64, fontWeight: 700, letterSpacing: "-0.03em" }}>90 күннің 90-ы</div>
+          <div style={{ fontSize: 30, color: C.muted }}>қыстағы күндердің барлығы нормадан жоғары</div>
         </div>
       </div>
       <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, fontSize: 24, color: C.muted, lineHeight: 1.35, opacity: src }}>
-        Расчёт модели CAMS через Open-Meteo, Алматы, среднее за сутки, с 1 декабря 2025 по 30 ноября 2026. Это модель, а не замер.
+        Open-Meteo арқылы алынған CAMS моделінің есебі, Алматы, тәуліктік орташа, 2025 жылғы 1 желтоқсаннан 2026 жылғы 30 қарашаға дейін. Бұл өлшем емес, модель.
       </div>
     </Scene>
   );

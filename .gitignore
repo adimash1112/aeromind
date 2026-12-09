@@ -12,3 +12,6 @@ graphify-out/.graphify_build_state.json
 node_modules/
 demo/video/out/
 *.mp4
+
+# нақты телефон жазбасы бейнеге кіреді
+!demo/video/public/app-demo.mp4

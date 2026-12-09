@@ -32,19 +32,19 @@ export const ChecksScene: React.FC = () => {
   const note = useProgress(250, 26);
   const label = useProgress(14, 26);
   return (
-    <Scene eyebrow="Где здесь ИИ и как мы его проверяем">
+    <Scene eyebrow="ЖИ қайда және оны қалай тексереміз">
       <div style={{ fontSize: 92, fontWeight: 700, letterSpacing: "-0.02em", opacity: t, translate: `0px ${(1 - t) * 28}px` }}>
-        Ответ ИИ проходит проверку
+        ЖИ жауабы тексеруден өтеді
       </div>
-      <div style={{ fontSize: 30, color: C.muted, marginTop: 20, opacity: label }}>Примеры: так работают правила проверки в приложении</div>
+      <div style={{ fontSize: 30, color: C.muted, marginTop: 20, opacity: label }}>Мысалдар: қолданбадағы тексеру ережелері осылай жұмыс істейді</div>
       <div style={{ marginTop: 20 }}>
-        <Example phrase="«Воздух полностью безопасен»" verdict="Отклонено: обещание безопасности" ok={false} delay={50} />
-        <Example phrase="«У вас бронхит»" verdict="Отклонено: диагноз" ok={false} delay={104} />
-        <Example phrase="«Маска защитит и от газов»" verdict="Отклонено: ложная защита" ok={false} delay={158} />
-        <Example phrase="«Сегодня лучше меньше гулять»" verdict="Принято" ok delay={212} />
+        <Example phrase="«Ауа толық қауіпсіз»" verdict="Қабылданбады: қауіпсіздікке уәде" ok={false} delay={50} />
+        <Example phrase="«Сізде бронхит бар»" verdict="Қабылданбады: диагноз" ok={false} delay={104} />
+        <Example phrase="«Маска газдан да қорғайды»" verdict="Қабылданбады: жалған қорғаныс" ok={false} delay={158} />
+        <Example phrase="«Бүгін аз серуендеген жөн»" verdict="Қабылданды" ok delay={212} />
       </div>
       <div style={{ position: "absolute", bottom: 0, left: 0, fontSize: 40, opacity: note }}>
-        После отказа один повтор, затем «совет недоступен». <span style={{ color: C.accent, fontWeight: 700 }}>Измерения остаются на экране.</span>
+        Қабылданбаса — бір рет қайталау, содан кейін «кеңес қолжетімсіз». <span style={{ color: C.accent, fontWeight: 700 }}>Өлшемдер экранда қалады.</span>
       </div>
     </Scene>
   );

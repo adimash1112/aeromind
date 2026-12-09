@@ -18,23 +18,23 @@ export const ProblemScene: React.FC = () => {
   const text = useProgress(50, 26);
   const src = useProgress(150, 26);
   return (
-    <Scene eyebrow="Проблема">
+    <Scene eyebrow="Мәселе">
       <div style={{ display: "flex", alignItems: "flex-end", gap: 90 }}>
         <div style={{ fontSize: 400, fontWeight: 700, letterSpacing: "-0.04em", lineHeight: 0.9, color: C.warn, fontVariantNumeric: "tabular-nums", minWidth: 760 }}>
           {ru(value)}
         </div>
         <div style={{ paddingBottom: 40, opacity: text, translate: `0px ${(1 - text) * 24}px` }}>
-          <div style={{ fontSize: 48, lineHeight: 1.3, maxWidth: 780 }}>мкг/м³ мелкой пыли (PM2.5) в среднем за 2025 год в Алматы</div>
-          <div style={{ fontSize: 44, color: C.muted, marginTop: 20 }}>В 6 раз выше нормы ВОЗ: 5 мкг/м³</div>
+          <div style={{ fontSize: 48, lineHeight: 1.3, maxWidth: 780 }}>мкг/м³ — 2025 жылы Алматыдағы ұсақ шаңның (PM2.5) орташа деңгейі</div>
+          <div style={{ fontSize: 40, color: C.muted, marginTop: 20 }}>ДДҰ нормасынан 6 есе жоғары: 5 мкг/м³</div>
         </div>
       </div>
       <div style={{ display: "flex", gap: 140, marginTop: 70 }}>
-        <Stat value="62,4" label="в среднем за декабрь" delay={90} />
-        <Stat value="145" label="худший день, 7 декабря" delay={108} />
-        <Stat value="518" label="«выкуренных» сигарет за год" delay={126} />
+        <Stat value="62,4" label="желтоқсандағы орташа" delay={90} />
+        <Stat value="145" label="ең нашар күн, 7 желтоқсан" delay={108} />
+        <Stat value="518" label="жылына «шеккен» темекі" delay={126} />
       </div>
       <div style={{ position: "absolute", bottom: 0, left: 0, fontSize: 26, color: C.muted, opacity: src }}>
-        Источник: отчёт Almaty Air Initiative об Алматы за 2025 год, air.org.kz
+        Дереккөз: Almaty Air Initiative-тің 2025 жылғы Алматы есебі, air.org.kz
       </div>
     </Scene>
   );

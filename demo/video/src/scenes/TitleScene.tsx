@@ -28,7 +28,7 @@ export const TitleScene: React.FC = () => {
           AeroMind
         </div>
         <div style={{ fontSize: 60, lineHeight: 1.25, maxWidth: 1300, marginTop: 30, opacity: p3, translate: `0px ${(1 - p3) * 24}px` }}>
-          Воздух Алматы простыми словами и совет ИИ&#8209;агента, что делать сегодня
+          Алматы ауасы қарапайым тілмен және бүгін не істеу керектігі туралы ЖИ&#8209;агент кеңесі
         </div>
       </div>
     </Scene>
